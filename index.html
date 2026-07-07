@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SAII Mobile - Investigação Pericial Nacional v2</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #18bc9c;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #34495e;
+            --disabled: #bdc3c7;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0; padding: 10px; background-color: #f5f6fa; color: var(--dark);
+        }
+        .container {
+            max-width: 100%; margin: 0 auto; background: white; padding: 15px;
+            border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        h1 { font-size: 20px; text-align: center; color: var(--primary); margin-bottom: 5px; text-transform: uppercase; }
+        .sub-header { text-align: center; font-size: 12px; color: #7f8c8d; margin-bottom: 20px; }
+        
+        .tabs { display: flex; background: #eef2f3; border-radius: 8px; padding: 4px; margin-bottom: 20px; overflow-x: auto; }
+        .tab-btn {
+            flex: 1; padding: 10px 5px; cursor: pointer; background: none; border: none;
+            font-size: 13px; font-weight: bold; color: #7f8c8d; border-radius: 6px; text-align: center; white-space: nowrap;
+        }
+        .tab-btn.active { color: white; background-color: var(--primary); box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; font-size: 13px; color: var(--primary); }
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1px solid #ccd1d1; border-radius: 6px; box-sizing: border-box; font-size: 15px; background: #fff;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--secondary); outline: none; }
+        
+        /* Box de Destaque da Unidade */
+        .unidade-box { background: #ebf5fb; border: 2px solid #3498db; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .grid-mobile-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media(min-width: 480px) { .grid-mobile-2 { grid-template-columns: 1fr 1fr; } }
+
+        /* Mapeamento Anatômico Compacto */
+        .map-container {
+            background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; text-align: center; margin-top: 15px;
+        }
+        .body-part { fill: #e0e0e0; stroke: #ffffff; stroke-width: 2; cursor: pointer; }
+        .body-part.selected { fill: var(--accent); }
+        .badge-part { display: inline-block; background: var(--accent); color: white; padding: 6px 12px; border-radius: 20px; margin: 3px; font-size: 12px; font-weight: bold; }
+
+        /* Fotos zone adaptado para toque */
+        .photo-upload-zone {
+            border: 2px dashed var(--secondary); padding: 25px 15px; text-align: center;
+            border-radius: 8px; background: #f4fbf9; cursor: pointer; margin-top: 15px; font-weight: bold; font-size: 14px;
+        }
+        .gallery-container { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 15px; }
+        .gallery-item { background: #fff; border: 1px solid #ddd; padding: 8px; border-radius: 8px; position: relative; }
+        .gallery-item img { width: 100%; height: auto; max-height: 220px; object-fit: cover; border-radius: 6px; }
+        .remove-photo-btn {
+            position: absolute; top: 12px; right: 12px; background: var(--accent); color: white;
+            border: none; border-radius: 50%; width: 28px; height: 28px; font-weight: bold; cursor: pointer;
+        }
+
+        .porque-block { border-left: 4px solid var(--disabled); padding: 12px; margin-bottom: 15px; background: #fdfefe; border-radius: 0 8px 8px 0; }
+        .porque-block.active { border-left-color: var(--secondary); background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .porque-block.disabled { opacity: 0.3; pointer-events: none; }
+        .sugestao-prefixo { font-size: 11px; color: #7f8c8d; margin-bottom: 4px; font-style: italic; }
+        .causa-raiz-alerta { background: #fff3cd; border: 1px solid #ffeeba; color: #856404; padding: 12px; border-radius: 8px; margin-top: 15px; font-size: 13px; font-weight: bold; text-align: center; }
+
+        .table-responsive-wrapper { overflow-x: auto; margin-top: 15px; border: 1px solid #ddd; border-radius: 6px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: var(--primary); color: white; }
+        
+        .btn { background-color: var(--secondary); color: white; padding: 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; display: block; text-align: center; text-decoration: none; margin-top: 15px; }
+        .btn-add { background-color: var(--primary); padding: 8px 12px; font-size: 12px; width: auto; display: inline-block; margin-top: 5px; }
+        .btn-danger { background-color: var(--accent); padding: 6px 10px; border-radius: 4px; color: white; border: none; }
+        
+        .assinaturas-area { display: none; }
+
+        @media print {
+            body { background: white; color: black; padding: 0; }
+            .container { box-shadow: none; max-width: 100%; padding: 0; }
+            .tabs, .btn, .btn-add, .btn-danger, .photo-upload-zone, .remove-photo-btn, .sub-header { display: none !important; }
+            .tab-content { display: block !important; margin-bottom: 30px; page-break-inside: avoid; }
+            .porque-block.disabled { display: none !important; }
+            input, select, textarea { border: none; padding: 0; background: transparent; resize: none; appearance: none; font-weight: bold; font-size: 13px; color: black !important; }
+            .table-responsive-wrapper { border: none; overflow: visible; }
+            table { min-width: 100%; font-size: 11px; }
+            th { background-color: #333 !important; color: white !important; -webkit-print-color-adjust: exact; }
+            .assinaturas-area { display: grid !important; grid-template-columns: 1fr 1fr; gap: 30px; page-break-inside: avoid; }
+            .gallery-container { grid-template-columns: 1fr 1fr; gap: 20px; page-break-inside: avoid; }
+            .gallery-item { border: 1px solid #000; box-shadow: none; page-break-inside: avoid; }
+            h1 { text-align: center; font-size: 20px; border-bottom: 3px double #000; }
+            h3 { border-bottom: 1px solid #000; padding-bottom: 3px; margin-top: 20px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Investigação de Acidente</h1>
+    <div class="sub-header">Sistema Pericial Multifilias Nacional</div>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('triagem')">1. Triagem & Local</button>
+        <button class="tab-btn" onclick="switchTab('investigacao')">2. Os Porquês</button>
+        <button class="tab-btn" onclick="switchTab('plano')">3. 5W2H & Comitê</button>
+    </div>
+
+    <div id="triagem" class="tab-content active">
+        
+        <div class="unidade-box">
+            <label>📍 Unidade Corporativa de Lotação (Território Nacional)</label>
+            <div class="grid-mobile-2">
+                <div class="form-group" style="margin-bottom:5px;">
+                    <select id="filial_estado" onchange="atualizarCidadesFiliais()">
+                        <option value="">-- Escolha o Estado --</option>
+                        <optgroup label="Nordeste">
+                            <option value="CE">Ceará (CE)</option>
+                            <option value="PE">Pernambuco (PE)</option>
+                            <option value="BA">Bahia (BA)</option>
+                            <option value="RN">Rio Grande do Norte (RN)</option>
+                        </optgroup>
+                        <optgroup label="Sudeste">
+                            <option value="SP">São Paulo (SP)</option>
+                            <option value="RJ">Rio de Janeiro (RJ)</option>
+                            <option value="MG">Minas Gerais (MG)</option>
+                        </optgroup>
+                        <optgroup label="Norte">
+                            <option value="PA">Pará (PA)</option>
+                            <option value="AM">Amazonas (AM)</option>
+                        </optgroup>
+                        <optgroup label="Centro-Oeste">
+                            <option value="DF">Distrito Federal (DF)</option>
+                            <option value="GO">Goiás (GO)</option>
+                            <option value="MT">Mato Grosso (MT)</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <select id="filial_unidade" onchange="sincronizarTudo()">
+                        <option value="">-- Aguardando escolha do Estado --</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Tipo de Ocorrência:</label>
+            <select id="tipo_acidente" onchange="sincronizarTudo()">
+                <option value="">-- Selecione o Tipo --</option>
+                <option value="Trajeto">Acidente de Trajeto (CASA - TRABALHO)</option>
+                <option value="Típico">Acidente Típico (Operacional/Interno)</option>
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label>Colaborador (Nome Completo / Matrícula):</label>
+            <input type="text" id="nome" placeholder="Nome e matrícula do trabalhador...">
+        </div>
+        
+        <div class="form-group">
+            <label>Função e CBO:</label>
+            <input type="text" id="funcao_setor" placeholder="Ex: Auxiliar de Serviços Gerais">
+        </div>
+        
+        <div class="form-group">
+            <label>Local Exato do Fato (Endereço/Ponto de Ref.):</label>
+            <input type="text" id="local" placeholder="Ex: Rua Barbosa de Freitas, Aldeota" oninput="sincronizarTudo()">
+        </div>
+        
+        <div class="form-group">
+            <label>Descrição Detalhada do Ocorrido:</label>
+            <textarea id="descricao" rows="3" placeholder="Relato imediato coletado em campo..." oninput="processarPrimeiroPorque()"></textarea>
+        </div>
+        
+        <div class="map-container">
+            <label>Mapeamento Anatômico de Lesões (Toque para selecionar)</label>
+            <svg width="120" height="180" viewBox="0 0 100 200" style="margin-top:10px;">
+                <circle cx="50" cy="20" r="12" class="body-part" data-part="Cabeça" data-lesocial="000000001"/>
+                <rect x="35" y="35" width="30" height="60" rx="5" class="body-part" data-part="Tronco" data-lesocial="400000000"/>
+                <rect x="15" y="35" width="15" height="50" rx="4" class="body-part" data-part="Braço Esquerdo" data-lesocial="503000000"/>
+                <rect x="70" y="35" width="15" height="50" rx="4" class="body-part" data-part="Braço Direito" data-lesocial="507000000"/>
+                <circle cx="22" cy="93" r="6" class="body-part" data-part="Mão Esquerda" data-lesocial="513000000"/>
+                <circle cx="78" cy="93" r="6" class="body-part" data-part="Mão Direita" data-lesocial="517000000"/>
+                <rect x="36" y="100" width="12" height="80" rx="4" class="body-part" data-part="Perna Esquerda" data-lesocial="703000000"/>
+                <rect x="52" y="100" width="12" height="80" rx="4" class="body-part" data-part="Perna Direita" data-lesocial="707000000"/>
+            </svg>
+            <div id="container_badges" style="min-height:30px; margin-top:10px;"></div>
+        </div>
+
+        <h3 style="margin-top: 25px;">Anexo Fotográfico e Evidências</h3>
+        <div class="photo-upload-zone" onclick="document.getElementById('photo_input').click()">
+            <span>📷 Toque para Tirar Foto ou Anexar</span>
+            <input type="file" id="photo_input" multiple accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+        </div>
+        <div class="gallery-container" id="laudo_galeria"></div>
+
+        <button class="btn" onclick="switchTab('investigacao')">Avançar para os Porquês ➔</button>
+    </div>
+
+    <div id="investigacao" class="tab-content">
+        <h3>Análise e Nexo Causal</h3>
+        
+        <div class="porque-block active" id="block_p1">
+            <label>1. Por que o acidente ocorreu?</label>
+            <input type="text" id="p1" placeholder="Fato inicial imediato..." oninput="analisarCausaProgressiva(1)">
+        </div>
+        <div class="porque-block disabled" id="block_p2">
+            <div class="sugestao-prefixo" id="sugestao_p2">Considere a resposta anterior...</div>
+            <label>2. Por que isso aconteceu?</label>
+            <input type="text" id="p2" placeholder="Segundo nível..." oninput="analisarCausaProgressiva(2)">
+        </div>
+        <div class="porque-block disabled" id="block_p3">
+            <div class="sugestao-prefixo" id="sugestao_p3">Considere a resposta anterior...</div>
+            <label>3. Por que?</label>
+            <input type="text" id="p3" placeholder="Terceiro nível..." oninput="analisarCausaProgressiva(3)">
+        </div>
+        <div class="porque-block disabled" id="block_p4">
+            <div class="sugestao-prefixo" id="sugestao_p4">Considere a resposta anterior...</div>
+            <label>4. Por que?</label>
+            <input type="text" id="p4" placeholder="Quarto nível..." oninput="analisarCausaProgressiva(4)">
+        </div>
+        <div class="porque-block disabled" id="block_p5">
+            <div class="sugestao-prefixo" id="sugestao_p5">Considere a resposta anterior...</div>
+            <label>5. Por que? (Causa Raiz Gerencial)</label>
+            <input type="text" id="p5" placeholder="Causa raiz final..." oninput="analisarCausaProgressiva(5)">
+        </div>
+
+        <div class="causa-raiz-alerta">
+            🎯 Causa Raiz: <span id="causa_raiz_dinamica">Aguardando porquês...</span>
+        </div>
+        
+        <button class="btn" onclick="switchTab('plano')">Estruturar Plano Corretivo ➔</button>
+    </div>
+
+    <div id="plano" class="tab-content">
+        <h3>Plano de Ação (5W2H)</h3>
+        <p style="font-size:12px; color:#7f8c8d; margin-top:-10px;">Desloque lateralmente a tabela para preencher todos os campos.</p>
+        
+        <div class="table-responsive-wrapper">
+            <table id="tabela_5w2h">
+                <thead>
+                    <tr>
+                        <th>WHAT (O quê?)</th>
+                        <th>WHY (Por quê?)</th>
+                        <th>WHERE (Onde?)</th>
+                        <th>WHO (Quem?)</th>
+                        <th>WHEN (Quando?)</th>
+                        <th>HOW (Como?)</th>
+                        <th>Excluir</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+        <button class="btn btn-add" onclick="adicionarLinha5W2H()">+ Adicionar Linha de Ação</button>
+
+        <h3 style="margin-top:25px;">Comissão de Investigação</h3>
+        <div class="form-group"><label>Investigador Líder:</label><input type="text" id="part_1" placeholder="Nome do Técnico"></div>
+        <div class="form-group"><label>Engenheiro de SST / Perito:</label><input type="text" id="part_2" placeholder="Nome do Engenheiro"></div>
+        <div class="form-group"><label>Gestor da Unidade:</label><input type="text" id="part_3" placeholder="Gestor imediato"></div>
+        <div class="form-group"><label>Membro CIPA / Testemunha:</label><input type="text" id="part_4" placeholder="Representante dos empregados"></div>
+
+        <div class="assinaturas-area" id="bloco_assinaturas"></div>
+
+        <button class="btn" style="background-color: var(--primary);" onclick="prepararEImprimir()">🖨️ Gerar Laudo / PDF Final</button>
+    </div>
+</div>
+
+<script>
+    let lesoesMapeadas = [];
+    
+    // Banco Corporativo Nacional (Agrupado por Região e Estados Solicitados)
+    const filiaisPorEstado = {
+        // NORDESTE
+        CE: ["Matriz Fortaleza (Aldeota)", "Planta Industrial Maracanaú", "Centro Distribuição Caucaia"],
+        PE: ["Regional Recife (Boa Viagem)", "Complexo Industrial Suape"],
+        BA: ["Unidade Salvador (Tancredo Neves)", "Polo Industrial Camaçari"],
+        RN: ["Filial Natal", "Operação Mossoró"],
+        
+        // SUDESTE
+        SP: ["Escritório Central São Paulo (Berrini)", "Unidade Campinas", "CD Logístico Guarulhos"],
+        RJ: ["Regional Rio de Janeiro", "Base Operacional Macaé"],
+        MG: ["Filial Belo Horizonte", "CD Contagem"],
+
+        // NORTE
+        PA: ["Unidade Belém", "Operação Parauapebas (Carajás)"],
+        AM: ["Filial Manaus (Distrito Industrial)"],
+
+        // CENTRO-OESTE
+        DF: ["Escritório Corporativo Brasília"],
+        GO: ["Unidade Goiânia", "Hub Logístico Anápolis"],
+        MT: ["Filial Cuiabá", "Operação Rondonópolis"]
+    };
+
+    function atualizarCidadesFiliais() {
+        const estadoSel = document.getElementById('filial_estado').value;
+        const unidadeSel = document.getElementById('filial_unidade');
+        unidadeSel.innerHTML = '';
+
+        if (!estadoSel || !filiaisPorEstado[estadoSel]) {
+            unidadeSel.innerHTML = '<option value="">-- Aguardando escolha do Estado --</option>';
+            return;
+        }
+
+        // Alimenta as opções dinâmicas
+        filiaisPorEstado[estadoSel].forEach(unidade => {
+            const opt = document.createElement('option');
+            opt.value = unidade;
+            opt.innerText = unidade;
+            unidadeSel.appendChild(opt);
+        });
+
+        // UPGRADE EXTRA: Simula a expansão forçando o foco imediato no campo de unidades!
+        unidadeSel.focus();
+        
+        sincronizarTudo();
+    }
+
+    function handlePhotoUpload(event) {
+        const files = event.target.files;
+        const galeria = document.getElementById('laudo_galeria');
+        for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (!file.type.startsWith('image/')) continue;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const itemContainer = document.createElement('div');
+                itemContainer.className = 'gallery-item';
+                itemContainer.innerHTML = `
+                    <button class="remove-photo-btn" onclick="this.parentNode.remove()">X</button>
+                    <img src="${e.target.result}" alt="Evidência">
+                    <textarea rows="2" placeholder="Legenda da imagem pericial..."></textarea>
+                `;
+                galeria.appendChild(itemContainer);
+            };
+            reader.readAsDataURL(file);
+        }
+        event.target.value = '';
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        const index = tabId === 'triagem' ? 0 : tabId === 'investigacao' ? 1 : 2;
+        document.querySelectorAll('.tab-btn')[index].classList.add('active');
+        window.scrollTo(0, 0);
+        sincronizarTudo();
+    }
+
+    document.querySelectorAll('.body-part').forEach(part => {
+        part.addEventListener('click', function() {
+            const nome = this.getAttribute('data-part');
+            const cod = this.getAttribute('data-lesocial');
+            const idx = lesoesMapeadas.findIndex(p => p.nome === nome);
+            if (idx > -1) {
+                lesoesMapeadas.splice(idx, 1);
+                this.classList.remove('selected');
+            } else {
+                lesoesMapeadas.push({ nome: nome, cod: cod });
+                this.classList.add('selected');
+            }
+            atualizarBadgesAnatomicas();
+        });
+    });
+
+    function atualizarBadgesAnatomicas() {
+        document.getElementById('container_badges').innerHTML = lesoesMapeadas.map(p => `<span class="badge-part">${p.nome} (${p.cod})</span>`).join('');
+    }
+
+    function analisarCausaProgressiva(nivel) {
+        const inputAtual = document.getElementById('p' + nivel);
+        const proximoNivel = nivel + 1;
+        const proximoBloco = document.getElementById('block_p' + proximoNivel);
+        if (inputAtual.value.trim().length > 3) {
+            if (proximoBloco) {
+                proximoBloco.classList.remove('disabled');
+                proximoBloco.classList.add('active');
+                document.getElementById('sugestao_p' + proximoNivel).innerText = `Considerando a resposta anterior: "${inputAtual.value}"...`;
+            }
+        } else {
+            for (let i = proximoNivel; i <= 5; i++) {
+                const b = document.getElementById('block_p' + i);
+                if (b) { b.classList.add('disabled'); b.classList.remove('active'); document.getElementById('p' + i).value = ""; }
+            }
+        }
+        definirCausaRaizAutomatica();
+    }
+
+    function definirCausaRaizAutomatica() {
+        let causaFinal = "";
+        for (let i = 5; i >= 1; i--) {
+            const val = document.getElementById('p' + i).value.trim();
+            if (val !== "") { causaFinal = val; break; }
+        }
+        document.getElementById('causa_raiz_dinamica').innerText = causaFinal ? causaFinal : "Aguardando porquês...";
+    }
+
+    function processarPrimeiroPorque() {
+        const desc = document.getElementById('descricao').value;
+        if(desc.trim() !== "") document.getElementById('p1').placeholder = "Ex: " + desc.substring(0, 40) + "...";
+    }
+
+    function adicionarLinha5W2H() {
+        const unidade = document.getElementById('filial_unidade').value || "Não especificada";
+        let causaFinal = document.getElementById('causa_raiz_dinamica').innerText;
+        if(causaFinal.includes("Aguardando")) causaFinal = "Causa a mitigar";
+
+        const tabela = document.getElementById('tabela_5w2h').getElementsByTagName('tbody')[0];
+        const novaLinha = tabela.insertRow();
+        novaLinha.innerHTML = `
+            <td><textarea rows="2" placeholder="O que fazer?"></textarea></td>
+            <td><textarea rows="2">${causaFinal !== "Causa a mitigar" ? 'Bloquear: ' + causaFinal : ''}</textarea></td>
+            <td class="local-cell">${unidade}</td>
+            <td><input type="text" placeholder="Responsável"></td>
+            <td><input type="date"></td>
+            <td><textarea rows="2" placeholder="Como executar?"></textarea></td>
+            <td><button class="btn-danger" onclick="this.parentNode.parentNode.remove()">X</button></td>
+        `;
+    }
+
+    function sincronizarTudo() {
+        const unidade = document.getElementById('filial_unidade').value;
+        document.querySelectorAll('.local-cell').forEach(celula => {
+            celula.innerText = unidade ? unidade : "Não especificada";
+        });
+        definirCausaRaizAutomatica();
+    }
+
+    function prepararEImprimir() {
+        const areaAssinaturas = document.getElementById('bloco_assinaturas');
+        areaAssinaturas.innerHTML = "";
+        for(let i=1; i<=4; i++) {
+            const participante = document.getElementById('part_' + i).value;
+            if(participante.trim() !== "") {
+                areaAssinaturas.innerHTML += `
+                    <div style="margin-top: 35px; page-break-inside: avoid;">
+                        <div style="border-top: 1px solid #000; width: 80%; margin: 0 auto; margin-top:35px;"></div>
+                        <p style="text-align:center; font-size:11px; margin: 5px 0;">${participante}</p>
+                    </div>`;
+            }
+        }
+        window.print();
+    }
+</script>
+</body>
+</html>
